@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate RSVP Link Generator — W&amp;L Alumni and Career Services</title>
+<style>
+  :root {
+    --navy: #003087;
+    --navy-deep: #001f57;
+    --sky-wash: #f3f8fc;
+    --amber: #d4972a;
+    --amber-wash: #fdf4e3;
+    --ink: #1f2933;
+    --slate: #5a6b75;
+    --rule: #d9e2e8;
+    --paper: #ffffff;
+    --canvas: #eef2f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .shell { max-width: 720px; margin: 0 auto; }
+
+  header {
+    border-top: 4px solid var(--navy);
+    background: var(--paper);
+    padding: 28px 32px 24px;
+    border-radius: 0 0 10px 10px;
+  }
+  .eyebrow {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+  h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  header p {
+    margin: 10px 0 0;
+    max-width: 56ch;
+    color: var(--slate);
+    font-size: 15px;
+  }
+
+  section {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 26px 32px 30px;
+    margin-top: 18px;
+  }
+  h2 {
+    margin: 0 0 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--navy);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .hint {
+    font-size: 13px;
+    color: var(--slate);
+    margin: 0 0 10px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--sky-wash);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(0,48,135,.14);
+  }
+  input.invalid { border-color: #b5442f; background: #fdf3f1; }
+
+  .status {
+    margin-top: 7px;
+    font-size: 13px;
+    min-height: 19px;
+    color: var(--slate);
+  }
+  .status.bad { color: #b5442f; font-weight: 600; }
+  .status.good { color: #2a6b46; font-weight: 600; }
+
+  .out-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .out-head h2 { margin: 0; border: none; padding: 0; }
+
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--sky-wash);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--navy);
+    border-radius: 6px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-all;
+    min-height: 22px;
+  }
+  pre.waiting {
+    color: #93a1aa;
+    font-style: italic;
+    border-left-color: var(--rule);
+    word-break: normal;
+  }
+  .guid-hl { color: var(--navy); font-weight: 700; }
+  .merge-hl { color: var(--amber); font-weight: 700; }
+
+  button.copy {
+    flex: none;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--navy);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: background .15s;
+    white-space: nowrap;
+  }
+  button.copy:hover { background: var(--navy-deep); }
+  button.copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.copy:disabled { background: #b6c0c8; cursor: not-allowed; }
+  button.copy.done { background: #2a6b46; }
+
+  .checklist {
+    background: var(--amber-wash);
+    border-left: 5px solid var(--amber);
+    border-radius: 8px;
+    padding: 22px 26px;
+    margin-top: 18px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--amber);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 14px;
+  }
+  .checklist ol {
+    margin: 16px 0 0;
+    padding-left: 20px;
+    font-size: 15px;
+    color: #3a3a3a;
+  }
+  .checklist li { margin-bottom: 10px; }
+  .checklist li:last-child { margin-bottom: 0; }
+
+  .optional { border-top: 3px solid var(--rule); }
+  .optional .lede {
+    margin: 0 0 20px;
+    font-size: 15px;
+    color: var(--slate);
+    max-width: 62ch;
+  }
+  .tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: var(--sky-wash);
+    border: 1px solid var(--rule);
+    color: var(--slate);
+    font-size: 10px;
+    letter-spacing: 1px;
+    vertical-align: middle;
+  }
+  input[type="text"]:disabled {
+    background: #f2f4f6;
+    color: #a8b2b9;
+    cursor: not-allowed;
+  }
+
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--slate);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 40px; }
+    header, section { padding-left: 20px; padding-right: 20px; }
+    h1 { font-size: 24px; }
+    .out-head { flex-direction: column; align-items: stretch; }
+    button.copy { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <p class="eyebrow">Alumni and Career Services</p>
+    <h1>Slate RSVP Link Generator</h1>
+    <p>Turns an event's link into an RSVP link you can drop into your email.</p>
+  </header>
+
+  <section>
+    <h2>Paste the event link</h2>
+    <label for="url-in">Event URL</label>
+    <p class="hint">Open the event in Slate and copy the URL from your browser's address bar while you're editing it. Paste the whole thing here.</p>
+    <input type="text" id="url-in" placeholder="https://advancement.wlu.edu/manage/event/event?id=36ea023e-ad88-4ca4-a975-b2dfa776bf52" autocomplete="off" spellcheck="false">
+    <div class="status" id="status"></div>
+  </section>
+
+  <section>
+    <div class="out-head">
+      <h2>Your RSVP link</h2>
+      <button class="copy" id="copy" disabled>Copy link</button>
+    </div>
+    <pre id="out" class="waiting">Paste the event URL above.</pre>
+  </section>
+
+  <div class="checklist">
+    <span class="badge">Before you send</span>
+    <ol>
+      <li>Add the <strong>Person GUID</strong> as an export in your mailing's recipient list query. Without it, the link can't tell who clicked, and responses won't attach to anyone's record.</li>
+      <li>RSVPs show up in the <strong>Outreach tab</strong> on the event page, with who was invited, when it sent, and whether they registered or declined.</li>
+    </ol>
+  </div>
+
+  <section class="optional">
+    <h2>Sending to one person <span class="tag">Optional</span></h2>
+    <p class="lede">The link above is for a mailing — Slate fills in who each recipient is. If you're emailing one person directly, from Outlook or a forwarded note, you can build them a personal link instead so the form still knows who they are.</p>
+
+    <label for="person-in">Their record URL</label>
+    <p class="hint">Look the person up in Slate, open their record, and copy the URL from your browser's address bar.</p>
+    <input type="text" id="person-in" placeholder="https://advancement.wlu.edu/manage/lookup/record?id=a1b2c3d4-..." autocomplete="off" spellcheck="false" disabled>
+    <div class="status" id="person-status"></div>
+
+    <div class="out-head" style="margin-top:18px">
+      <h2 style="border:none;padding:0;margin:0">Their personal link</h2>
+      <button class="copy" id="copy-person" disabled>Copy link</button>
+    </div>
+    <pre id="person-out" class="waiting">Paste the event URL up top first.</pre>
+  </section>
+
+  <footer>
+    Recipients get an Accept or Decline choice. Accepting opens the registration form with their info already filled in.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var BASE = 'https://advancement.wlu.edu/register/rsvp';
+  var MERGE = '{{Person-GUID}}';
+  var GUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+  var eventIn = document.getElementById('url-in');
+  var eventStatus = document.getElementById('status');
+  var eventOut = document.getElementById('out');
+  var eventCopy = document.getElementById('copy');
+
+  var personIn = document.getElementById('person-in');
+  var personStatus = document.getElementById('person-status');
+  var personOut = document.getElementById('person-out');
+  var personCopy = document.getElementById('copy-person');
+
+  var eventGuid = '';
+  var mailingLink = '';
+  var personalLink = '';
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function grab(value) {
+    var m = value.trim().match(GUID_RE);
+    return m ? m[0].toLowerCase() : '';
+  }
+
+  function say(el, message, kind) {
+    el.textContent = message || '';
+    el.className = 'status' + (message && kind ? ' ' + kind : '');
+  }
+
+  function renderEvent() {
+    var raw = eventIn.value.trim();
+
+    if (!raw) {
+      eventIn.classList.remove('invalid');
+      say(eventStatus, '');
+      eventGuid = '';
+      mailingLink = '';
+      eventOut.className = 'waiting';
+      eventOut.textContent = 'Paste the event URL above.';
+      eventCopy.disabled = true;
+      renderPerson();
+      return;
+    }
+
+    eventGuid = grab(raw);
+
+    if (!eventGuid) {
+      eventIn.classList.add('invalid');
+      say(eventStatus, 'No event ID found in that. Make sure you copied the full URL from Slate.', 'bad');
+      mailingLink = '';
+      eventOut.className = 'waiting';
+      eventOut.textContent = 'Paste the event URL above.';
+      eventCopy.disabled = true;
+      renderPerson();
+      return;
+    }
+
+    eventIn.classList.remove('invalid');
+    say(eventStatus, 'Event found.', 'good');
+
+    mailingLink = BASE + '?id=' + eventGuid + '&person=' + MERGE;
+
+    eventOut.className = '';
+    eventOut.innerHTML = esc(BASE + '?id=')
+      + '<span class="guid-hl">' + eventGuid + '</span>'
+      + esc('&person=')
+      + '<span class="merge-hl">' + esc(MERGE) + '</span>';
+
+    eventCopy.disabled = false;
+    renderPerson();
+  }
+
+  function renderPerson() {
+    // The personal link needs the event first.
+    if (!eventGuid) {
+      personIn.disabled = true;
+      personIn.classList.remove('invalid');
+      say(personStatus, '');
+      personalLink = '';
+      personOut.className = 'waiting';
+      personOut.textContent = 'Paste the event URL up top first.';
+      personCopy.disabled = true;
+      return;
+    }
+
+    personIn.disabled = false;
+
+    var raw = personIn.value.trim();
+
+    if (!raw) {
+      personIn.classList.remove('invalid');
+      say(personStatus, '');
+      personalLink = '';
+      personOut.className = 'waiting';
+      personOut.textContent = 'Paste their record URL above.';
+      personCopy.disabled = true;
+      return;
+    }
+
+    var personGuid = grab(raw);
+
+    if (!personGuid) {
+      personIn.classList.add('invalid');
+      say(personStatus, 'No ID found in that. Open their record in Slate and copy the URL from the address bar.', 'bad');
+      personalLink = '';
+      personOut.className = 'waiting';
+      personOut.textContent = 'Paste their record URL above.';
+      personCopy.disabled = true;
+      return;
+    }
+
+    if (personGuid === eventGuid) {
+      personIn.classList.add('invalid');
+      say(personStatus, 'That\u2019s the event URL again. Paste the person\u2019s record URL here.', 'bad');
+      personalLink = '';
+      personOut.className = 'waiting';
+      personOut.textContent = 'Paste their record URL above.';
+      personCopy.disabled = true;
+      return;
+    }
+
+    personIn.classList.remove('invalid');
+    say(personStatus, 'Record found.', 'good');
+
+    personalLink = BASE + '?id=' + eventGuid + '&person=' + personGuid;
+
+    personOut.className = '';
+    personOut.innerHTML = esc(BASE + '?id=')
+      + '<span class="guid-hl">' + eventGuid + '</span>'
+      + esc('&person=')
+      + '<span class="merge-hl">' + personGuid + '</span>';
+
+    personCopy.disabled = false;
+  }
+
+  function wireCopy(btn, get) {
+    btn.addEventListener('click', function () {
+      var text = get();
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () {
+          btn.textContent = 'Copy link';
+          btn.classList.remove('done');
+        }, 1600);
+      }).catch(function () {
+        btn.textContent = 'Press Ctrl+C';
+      });
+    });
+  }
+
+  wireCopy(eventCopy, function () { return mailingLink; });
+  wireCopy(personCopy, function () { return personalLink; });
+
+  eventIn.addEventListener('input', renderEvent);
+  personIn.addEventListener('input', renderPerson);
+
+  renderEvent();
+})();
+</script>
+</body>
+</html>
